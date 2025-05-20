@@ -14,8 +14,8 @@ module.exports = {
         notice: "#FF5151",
       },
       fontFamily: {
-        custom: ['InsungitCutelivelyjisu', 'sans-serif'],
-      }
+        custom: ['insungitCutelivelyjisu'],
+      },
     },
   },
   plugins: [],
