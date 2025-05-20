@@ -1,6 +1,6 @@
 {
   "expo": {
-    "scheme" : "healiaryapp",
+    "scheme": "healiaryapp",
     "name": "healiary-frontend",
     "slug": "healiary-frontend",
     "version": "1.0.0",

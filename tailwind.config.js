@@ -10,8 +10,12 @@ module.exports = {
         textPrimary: "#454545",
         textSecondary: "#A1A1A1",
         background: "#FEFDF6",
+        gray: "#E2E2E2",
         notice: "#FF5151",
       },
+      fontFamily: {
+        custom: ['InsungitCutelivelyjisu', 'sans-serif'],
+      }
     },
   },
   plugins: [],
