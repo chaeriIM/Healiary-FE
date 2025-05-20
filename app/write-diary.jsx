@@ -1,12 +1,25 @@
-import { View, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Image,
+} from 'react-native';
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import Colors from '../assets/Colors';
+import { emotionIcons } from '../assets/Emotions';
+import EmotionModal from '../components/EmotionModal';
 
 const writeDiary = () => {
   const router = useRouter();
   const [diaryText, setDiaryText] = useState('');
+  const [selectedEmotion, setSelectedEmotion] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+
   const date = '2025.05.12 월요일';
 
   return (
@@ -26,9 +39,21 @@ const writeDiary = () => {
         <Text className="text-center font-custom text-base">{date}</Text>
 
         {/* 이모지 추가 버튼 */}
-        <TouchableOpacity className="self-center m-5 bg-white w-12 h-12 rounded-full shadow items-center justify-center">
+        <TouchableOpacity 
+          className="self-center m-5 bg-white w-10 h-10 rounded-full shadow items-center justify-center"
+          onPress={() => setModalVisible(true)}
+        >
           <Ionicons name="add" size={28} color={Colors.primary} />
         </TouchableOpacity>
+
+        {/* 이모지 */}
+        {selectedEmotion && (
+          <Image
+            source={emotionIcons[`emotion${selectedEmotion}`]}
+            className="w-14 h-14 self-center mb-5"
+            resizeMode="contain"
+          />
+        )}
 
         <View className="flex-1 justify-between">
           {/* 입력 창 */}
@@ -48,6 +73,14 @@ const writeDiary = () => {
             <Text className="text-background font-custom text-base">저장</Text>
           </TouchableOpacity>
         </View>
+
+        {/* 감정 선택 모달 */}
+        <EmotionModal
+          modalVisible={modalVisible}
+          setModalVisible={setModalVisible}
+          setSelectedEmotion={setSelectedEmotion}
+        />
+
       </View>
     </TouchableWithoutFeedback> 
   )
