@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import Colors from '../assets/Colors';
 import { emotionIcons } from '../assets/Emotions';
@@ -19,8 +20,34 @@ const writeDiary = () => {
   const [diaryText, setDiaryText] = useState('');
   const [selectedEmotion, setSelectedEmotion] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
 
   const date = '2025.05.12 월요일';
+
+  const pickImages = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsMultipleSelection: true,
+        quality: 1,
+        selectionLimit: 3,
+      });
+
+      if (!result.canceled) {
+        const uris = result.assets.map((asset) => asset.uri);
+        setSelectedImages((prev) => {
+          const combined = [...prev, ...uris];
+          return combined.slice(0, 3);
+        });
+      }
+    } catch (error) {
+      console.error('이미지 선택 오류:', error);
+    }
+  };
+
+  const removeImage = (uriToRemove) => {
+    setSelectedImages((prev) => prev.filter((uri) => uri !== uriToRemove));
+  };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -30,7 +57,7 @@ const writeDiary = () => {
           <TouchableOpacity onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
           </TouchableOpacity>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={pickImages}>
             <MaterialIcons name="add-photo-alternate" size={24} color={Colors.textPrimary} />
           </TouchableOpacity>
         </View>
@@ -38,7 +65,7 @@ const writeDiary = () => {
         {/* 날짜 */}
         <Text className="text-center font-custom text-base">{date}</Text>
 
-        {/* 이모지 추가 버튼 */}
+        {/* 이모지 선택 버튼 */}
         <TouchableOpacity 
           className="self-center m-5 bg-white w-10 h-10 rounded-full shadow items-center justify-center"
           onPress={() => setModalVisible(true)}
@@ -53,6 +80,29 @@ const writeDiary = () => {
             className="w-14 h-14 self-center mb-5"
             resizeMode="contain"
           />
+        )}
+
+        {/* 이미지 */}
+        {selectedImages.length > 0 && (
+          <View className="flex-row px-4 mb-3">
+            {selectedImages.map((uri, index) => (
+              <View key={index} className="relative mr-2">
+                <Image
+                  source={{ uri }}
+                  className="w-24 h-24 rounded-xl"
+                  resizeMode="cover"
+                />
+                {/* 삭제 버튼 */}
+                <TouchableOpacity
+                  onPress={() => removeImage(uri)}
+                  className="absolute top-0 right-0 bg-textPrimary bg-opacity-50 rounded-full p-1"
+                  style={{ zIndex: 10 }}
+                >
+                  <Ionicons name="close" size={18} color="white" />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
         )}
 
         <View className="flex-1 justify-between">
@@ -80,10 +130,9 @@ const writeDiary = () => {
           setModalVisible={setModalVisible}
           setSelectedEmotion={setSelectedEmotion}
         />
-
       </View>
-    </TouchableWithoutFeedback> 
-  )
-}
+    </TouchableWithoutFeedback>
+  );
+};
 
 export default writeDiary;
