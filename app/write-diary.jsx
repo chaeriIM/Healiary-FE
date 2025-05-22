@@ -8,21 +8,29 @@ import {
   Image,
 } from 'react-native';
 import React, { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import Colors from '../assets/Colors';
 import { emotionIcons } from '../assets/Emotions';
 import EmotionModal from '../components/EmotionModal';
+import dayjs from 'dayjs';
+import 'dayjs/locale/ko';
+
+dayjs.locale('ko');
 
 const writeDiary = () => {
   const router = useRouter();
+  const { date: dateParam } = useLocalSearchParams();
+
   const [diaryText, setDiaryText] = useState('');
   const [selectedEmotion, setSelectedEmotion] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
 
-  const date = '2025.05.12 월요일';
+  const formattedDate = dateParam
+    ? `${dayjs(dateParam).format('YYYY.MM.DD dddd')}`
+    : '';
 
   const pickImages = async () => {
     try {
@@ -63,7 +71,7 @@ const writeDiary = () => {
         </View>
 
         {/* 날짜 */}
-        <Text className="text-center font-custom text-base">{date}</Text>
+        <Text className="text-center font-custom text-base">{formattedDate}</Text>
 
         {/* 이모지 선택 버튼 */}
         <TouchableOpacity 

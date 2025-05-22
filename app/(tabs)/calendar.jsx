@@ -1,13 +1,30 @@
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
 import React, { useState } from 'react';
 import dayjs from 'dayjs';
 import { useRouter } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
 import { emotionIcons } from '../../assets/Emotions';
 import MonthYearModal from '../../components/MonthYearModal';
+import Colors from '../../assets/Colors';
 
 const dummyDiaries = {
-  '2025-05-09': 'emotion3',
-  '2025-05-11': 'emotion1',
+  '2025-05-14': {
+    date: '2025-05-14',
+    emotion: 'emotion1',
+    content: '오늘은 산책을 해서 기분이 좋았다.',
+    imageUrls: [
+      'https://www.chosun.com/resizer/v2/A27TEELC23MV4ELGZCI5CUKFNE.jpg?auth=fa2d2dc1b082e0fc5a494d90908a485c2d7d91bb67036e0096fb1cfd347e1c19&width=540&height=429&smart=true',
+      'https://i.namu.wiki/i/sJP57jG46ZMxtguzyqmOl-xyOqW6yteOiTfiKzlLkJFrO0HmDQh_DVdnTJp_zo7MWkjVbpFHDwnJJIcWrq-ViQ.webp',
+    ]
+  },
+  '2025-05-18': {
+    date: '2025-05-18',
+    emotion: 'emotion3',
+    content: '비가 와서 살짝 우울했지만, 따뜻한 차를 마시며 여유로운 시간을 보냈다.',
+    imageUrls: [
+      'https://blog.kakaocdn.net/dn/dRv0f4/btsjX3Y3oP0/T5o2Ds9IkkKwFeKEwm0vfK/img.png',
+    ]
+  },
 };
 
 const days = ['일', '월', '화', '수', '목', '금', '토'];
@@ -47,7 +64,7 @@ const getWeeks = (dates) => {
 };
 
 // 달력의 하루를 렌더링하는 컴포넌트
-const CalendarDay = ({ date, isToday, emotion }) => (
+const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
   <View className="w-10 h-16 m-1 mb-3 items-center">
     {/* 감정 이모지 */}
     <View
@@ -64,13 +81,19 @@ const CalendarDay = ({ date, isToday, emotion }) => (
       )}
     </View>
     {/* 날짜 숫자 */}
-    <Text
-      className={`mt-1 text-sm font-custom ${
-        isToday ? 'text-primary' : 'text-textPrimary'
+    <View
+      className={`mt-1 w-8 items-center justify-center rounded-full ${
+        isSelected ? 'bg-primary' : ''
       }`}
     >
-      {date.date()}
-    </Text>
+      <Text
+        className={`text-sm font-custom ${
+          isSelected ? 'text-background' : isToday ? 'text-primary' : 'text-textPrimary'
+        }`}
+      >
+        {date.date()}
+      </Text>
+    </View>
   </View>
 );
 
@@ -79,6 +102,7 @@ const calendar = () => {
 
   const today = dayjs();
   const [currentDate, setCurrentDate] = useState(today);
+  const [selectedDiary, setSelectedDiary] = useState(null);
 
   const year = currentDate.year();
   const month = currentDate.month();
@@ -97,20 +121,30 @@ const calendar = () => {
 
     const dateStr = date.format('YYYY-MM-DD');
     const isToday = date.isSame(today, 'day');
-    const emotion = dummyDiaries[dateStr];
+    const diary = dummyDiaries[dateStr];
+    const emotion = diary?.emotion;
+
+    const isSelected = selectedDiary?.date === dateStr;
 
     return (
-      <CalendarDay
+      <TouchableOpacity
         key={index}
-        date={date}
-        isToday={isToday}
-        emotion={emotion}
-      />
+        onPress={() => {
+          if (diary) {
+            setSelectedDiary(diary);
+          } else {
+            setSelectedDiary(null);
+            router.push({ pathname: '/write-diary', params: { date: dateStr } });
+          }
+        }}
+      >
+        <CalendarDay date={date} isToday={isToday} emotion={emotion} isSelected={isSelected} />
+      </TouchableOpacity>
     );
   };
 
   return (
-    <View className="flex-1 bg-background px-4 pt-20">
+    <ScrollView className="flex-1 bg-background px-4 pt-20">
       {/* 년/월 표시 */}
       <TouchableOpacity onPress={() => setModalVisible(true)}>
         <Text className="text-center text-lg text-textPrimary font-custom m-3">
@@ -141,13 +175,56 @@ const calendar = () => {
         ))}
       </View>
 
-      {/* 다이어리 작성 버튼 */}
-      <TouchableOpacity
-        onPress={() => router.push('/write-diary')}
-        className="bg-primary px-6 py-3 rounded-lg mt-6 self-center"
-      >
-        <Text className="text-white font-custom text-base">다이어리 작성</Text>
-      </TouchableOpacity>
+      {/* 선택된 일기 표시 */}
+      {selectedDiary && (
+        <>
+          <View className="mt-4 flex-row justify-end gap-2">
+            <TouchableOpacity className="py-2">
+              <MaterialIcons name="edit" size={24} color={Colors.textSecondary} />
+            </TouchableOpacity>
+            <TouchableOpacity className="py-2">
+              <MaterialIcons name="delete" size={24} color={Colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
+          <View className="mb-5 p-4 rounded-xl bg-white shadow-md">
+            {/* 이모지와 날짜 */}
+            <View className="flex-row items-center mb-3">
+              <Image
+                source={emotionIcons[selectedDiary.emotion]}
+                className="w-10 h-10 mr-3"
+                resizeMode="contain"
+              />
+              <Text className="text-base font-custom text-textPrimary">
+                {dayjs(selectedDiary.date).format('YYYY년 M월 D일 dddd')}
+              </Text>
+            </View>
+
+            {/* 일기 내용 */}
+            <Text className="font-custom text-sm text-textSecondary mb-3">
+              {selectedDiary.content}
+            </Text>
+
+            {/* 이미지 */}
+            {selectedDiary.imageUrls && selectedDiary.imageUrls.length > 0 && (
+              <View className="flex-row flex-wrap gap-2 mb-3">
+                {selectedDiary.imageUrls.map((url, idx) => (
+                  <Image
+                    key={idx}
+                    source={{ uri: url }}
+                    className="w-24 h-24 rounded-lg"
+                    resizeMode="cover"
+                  />
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* 일일 리포트 */}
+          <View className="mb-6 p-4 rounded-xl bg-primary shadow-md">
+            <Text className="font-custom text-sm text-background">블라블라블라블라</Text>
+          </View>
+        </>
+      )}
 
       {/* 월 선택 모달 */}
       <MonthYearModal
@@ -159,7 +236,7 @@ const calendar = () => {
           setCurrentDate(dayjs(`${newYear}-${newMonth + 1}-01`))
         }
       />
-    </View>
+    </ScrollView>
   );
 };
 
