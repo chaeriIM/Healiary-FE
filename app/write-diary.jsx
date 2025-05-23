@@ -19,7 +19,7 @@ import 'dayjs/locale/ko';
 
 dayjs.locale('ko');
 
-const writeDiary = () => {
+const WriteDiary = () => {
   const router = useRouter();
   const { date: dateParam } = useLocalSearchParams();
 
@@ -143,4 +143,4 @@ const writeDiary = () => {
   );
 };
 
-export default writeDiary;
+export default WriteDiary;

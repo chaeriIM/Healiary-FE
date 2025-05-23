@@ -97,7 +97,7 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
   </View>
 );
 
-const calendar = () => {
+const Calendar = () => {
   const router = useRouter();
 
   const today = dayjs();
@@ -240,4 +240,4 @@ const calendar = () => {
   );
 };
 
-export default calendar;
+export default Calendar;
