@@ -28,9 +28,6 @@ const WriteDiary = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
 
-  console.log('selectedEmotion', selectedEmotion);
-  console.log('selectedImages', selectedImages);
-
   const formattedDate = dateParam
     ? `${dayjs(dateParam).format('YYYY.MM.DD dddd')}`
     : '';
@@ -87,7 +84,7 @@ const WriteDiary = () => {
         {/* 이모지 */}
         {selectedEmotion && (
           <Image
-            source={emotionIcons[`emotion${selectedEmotion}`]}
+            source={emotionIcons[selectedEmotion]}
             className="w-14 h-14 self-center mb-5"
             resizeMode="contain"
           />

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ScrollView, Alert } from 'react-native';
 import React, { useState } from 'react';
 import dayjs from 'dayjs';
 import { useRouter } from 'expo-router';
@@ -97,6 +97,22 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
   </View>
 );
 
+// 다이어리 삭제 핸들러 함수
+const handleDelete = () => {
+  Alert.alert(
+    '삭제 확인',
+    '일기를 삭제할까요?',
+    [
+      { text: '취소', style: 'cancel' },
+      { text: '삭제', style: 'destructive', onPress: () => {
+          // 삭제 로직
+        }
+      },
+    ],
+    { cancelable: true }
+  );
+};
+
 const Calendar = () => {
   const router = useRouter();
 
@@ -178,11 +194,25 @@ const Calendar = () => {
       {/* 선택된 일기 표시 */}
       {selectedDiary && (
         <>
+          {/* 수정 & 삭제 */}
           <View className="mt-4 flex-row justify-end gap-2">
-            <TouchableOpacity className="py-2">
+            <TouchableOpacity
+              className="py-2"
+              onPress={() =>
+                router.push({
+                  pathname: 'diary/edit-diary',
+                  params: {
+                    date: selectedDiary.date,
+                    emotion: selectedDiary.emotion,
+                    content: selectedDiary.content,
+                    images: JSON.stringify(selectedDiary.imageUrls),
+                  },
+                })
+              }
+            >
               <MaterialIcons name="edit" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
-            <TouchableOpacity className="py-2">
+            <TouchableOpacity className="py-2" onPress={handleDelete}>
               <MaterialIcons name="delete" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
           </View>
