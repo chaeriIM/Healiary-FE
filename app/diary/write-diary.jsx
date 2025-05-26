@@ -11,9 +11,9 @@ import React, { useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import Colors from '../assets/Colors';
-import { emotionIcons } from '../assets/Emotions';
-import EmotionModal from '../components/EmotionModal';
+import Colors from '../../assets/Colors';
+import { emotionIcons } from '../../assets/Emotions';
+import EmotionModal from '../../components/EmotionModal';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 
@@ -27,6 +27,9 @@ const WriteDiary = () => {
   const [selectedEmotion, setSelectedEmotion] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
+
+  console.log('selectedEmotion', selectedEmotion);
+  console.log('selectedImages', selectedImages);
 
   const formattedDate = dateParam
     ? `${dayjs(dateParam).format('YYYY.MM.DD dddd')}`

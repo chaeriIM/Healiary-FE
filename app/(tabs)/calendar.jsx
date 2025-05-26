@@ -10,7 +10,7 @@ import Colors from '../../assets/Colors';
 const dummyDiaries = {
   '2025-05-14': {
     date: '2025-05-14',
-    emotion: 'emotion1',
+    emotion: 'happy',
     content: '오늘은 산책을 해서 기분이 좋았다.',
     imageUrls: [
       'https://www.chosun.com/resizer/v2/A27TEELC23MV4ELGZCI5CUKFNE.jpg?auth=fa2d2dc1b082e0fc5a494d90908a485c2d7d91bb67036e0096fb1cfd347e1c19&width=540&height=429&smart=true',
@@ -19,7 +19,7 @@ const dummyDiaries = {
   },
   '2025-05-18': {
     date: '2025-05-18',
-    emotion: 'emotion3',
+    emotion: 'worried',
     content: '비가 와서 살짝 우울했지만, 따뜻한 차를 마시며 여유로운 시간을 보냈다.',
     imageUrls: [
       'https://blog.kakaocdn.net/dn/dRv0f4/btsjX3Y3oP0/T5o2Ds9IkkKwFeKEwm0vfK/img.png',
@@ -68,14 +68,14 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
   <View className="w-10 h-16 m-1 mb-3 items-center">
     {/* 감정 이모지 */}
     <View
-      className={`w-12 h-12 rounded-full items-center justify-center bg-gray ${
-        isToday ? 'border-2 border-primary' : ''
-      }`}
+      className={`w-12 h-12 rounded-full items-center justify-center ${
+        emotion ? '' : 'bg-gray'
+      } ${isToday ? 'border-2 border-primary' : ''}`}
     >
       {emotion && (
         <Image
           source={emotionIcons[emotion]}
-          className="w-12 h-12"
+          className="w-14 h-14"
           resizeMode="contain"
         />
       )}
@@ -134,7 +134,7 @@ const Calendar = () => {
             setSelectedDiary(diary);
           } else {
             setSelectedDiary(null);
-            router.push({ pathname: '/write-diary', params: { date: dateStr } });
+            router.push({ pathname: 'diary//write-diary', params: { date: dateStr } });
           }
         }}
       >
