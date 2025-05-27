@@ -15,6 +15,7 @@ import Colors from '../../assets/Colors';
 import { emotionIcons } from '../../assets/Emotions';
 import EmotionModal from '../../components/EmotionModal';
 import dayjs from 'dayjs';
+import axios from 'axios';
 import 'dayjs/locale/ko';
 
 dayjs.locale('ko');
@@ -32,6 +33,7 @@ const WriteDiary = () => {
     ? `${dayjs(dateParam).format('YYYY.MM.DD dddd')}`
     : '';
 
+  // 이미지 선택 함수
   const pickImages = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -53,8 +55,53 @@ const WriteDiary = () => {
     }
   };
 
+  // 선택된 이미지 삭제 함수
   const removeImage = (uriToRemove) => {
     setSelectedImages((prev) => prev.filter((uri) => uri !== uriToRemove));
+  };
+
+  // 저장 버튼 누를 때 처리 함수
+  const handleSubmit = async () => {
+    if (!selectedEmotion) {
+      alert('감정 이모티콘을 선택해 주세요.');
+      return;
+    }
+    if (!diaryText.trim()) {
+      alert('내용을 입력해 주세요.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('date', dayjs(dateParam).format('YYYY-MM-DD'));
+    formData.append('emotion', selectedEmotion);
+    formData.append('content', diaryText);
+
+    selectedImages.forEach((uri, index) => {
+      const filename = uri.split('/').pop();
+      const match = /\.(\w+)$/.exec(filename ?? '');
+      const type = match ? `image/${match[1]}` : `image`;
+
+      formData.append('images', {
+        uri,
+        name: filename ?? `image_${index}`,
+        type,
+      });
+    });
+
+    try {
+      const response = await axios.post('http://192.168.35.198:4000/api/diary', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.status === 201) {
+        alert('다이어리가 저장되었습니다.');
+        router.back();
+      }
+    } catch (error) {
+      console.error('저장 중 오류 발생:', error);
+    }
   };
 
   return (
@@ -127,7 +174,10 @@ const WriteDiary = () => {
           </View>
 
           {/* 저장 버튼 */}
-          <TouchableOpacity className="bg-primary rounded-xl py-4 mx-4 mt-5 mb-8 shadow items-center">
+          <TouchableOpacity 
+            className="bg-primary rounded-xl py-4 mx-4 mt-5 mb-8 shadow items-center"
+            onPress={handleSubmit}
+          >
             <Text className="text-background font-custom text-base">저장</Text>
           </TouchableOpacity>
         </View>
