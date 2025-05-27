@@ -1,31 +1,12 @@
 import { View, Text, TouchableOpacity, Image, ScrollView, Alert } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import dayjs from 'dayjs';
+import axios from 'axios';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { emotionIcons } from '../../assets/Emotions';
 import MonthYearModal from '../../components/MonthYearModal';
 import Colors from '../../assets/Colors';
-
-const dummyDiaries = {
-  '2025-05-14': {
-    date: '2025-05-14',
-    emotion: 'happy',
-    content: '오늘은 산책을 해서 기분이 좋았다.',
-    imageUrls: [
-      'https://www.chosun.com/resizer/v2/A27TEELC23MV4ELGZCI5CUKFNE.jpg?auth=fa2d2dc1b082e0fc5a494d90908a485c2d7d91bb67036e0096fb1cfd347e1c19&width=540&height=429&smart=true',
-      'https://i.namu.wiki/i/sJP57jG46ZMxtguzyqmOl-xyOqW6yteOiTfiKzlLkJFrO0HmDQh_DVdnTJp_zo7MWkjVbpFHDwnJJIcWrq-ViQ.webp',
-    ]
-  },
-  '2025-05-18': {
-    date: '2025-05-18',
-    emotion: 'worried',
-    content: '비가 와서 살짝 우울했지만, 따뜻한 차를 마시며 여유로운 시간을 보냈다.',
-    imageUrls: [
-      'https://blog.kakaocdn.net/dn/dRv0f4/btsjX3Y3oP0/T5o2Ds9IkkKwFeKEwm0vfK/img.png',
-    ]
-  },
-};
 
 const days = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -115,13 +96,31 @@ const handleDelete = () => {
 
 const Calendar = () => {
   const router = useRouter();
-
   const today = dayjs();
+
   const [currentDate, setCurrentDate] = useState(today);
   const [selectedDiary, setSelectedDiary] = useState(null);
+  const [diaries, setDiaries] = useState({});
 
   const year = currentDate.year();
   const month = currentDate.month();
+
+  // 월별 다이어리 불러오기
+  useEffect(() => {
+    const fetchDiaries = async () => {
+      try {
+        const res = await axios.get('http://192.168.35.198:4000/api/diary', {
+          params: { year: year, month: month + 1 }
+        });
+        setDiaries(res.data);
+        setSelectedDiary(null); // 월 변경시 선택된 일기 초기화
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchDiaries();
+  }, [year, month]);
 
   // 날짜 리스트 생성
   const calendarDates = generateCalendarDates(year, month);
@@ -137,7 +136,7 @@ const Calendar = () => {
 
     const dateStr = date.format('YYYY-MM-DD');
     const isToday = date.isSame(today, 'day');
-    const diary = dummyDiaries[dateStr];
+    const diary = diaries[dateStr];
     const emotion = diary?.emotion;
 
     const isSelected = selectedDiary?.date === dateStr;
@@ -210,7 +209,7 @@ const Calendar = () => {
                     date: selectedDiary.date,
                     emotion: selectedDiary.emotion,
                     content: selectedDiary.content,
-                    images: JSON.stringify(selectedDiary.imageUrls),
+                    images: JSON.stringify(selectedDiary.images),
                   },
                 })
               }
@@ -240,9 +239,9 @@ const Calendar = () => {
             </Text>
 
             {/* 이미지 */}
-            {selectedDiary.imageUrls && selectedDiary.imageUrls.length > 0 && (
+            {selectedDiary.images && selectedDiary.images.length > 0 && (
               <View className="flex-row flex-wrap gap-2 mb-3">
-                {selectedDiary.imageUrls.map((url, idx) => (
+                {selectedDiary.images.map((url, idx) => (
                   <Image
                     key={idx}
                     source={{ uri: url }}
