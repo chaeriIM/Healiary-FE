@@ -6,6 +6,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Image,
+  Alert,
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -63,11 +64,11 @@ const WriteDiary = () => {
   // 저장 버튼 누를 때 처리 함수
   const handleSubmit = async () => {
     if (!selectedEmotion) {
-      alert('감정 이모티콘을 선택해 주세요.');
+      Alert.alert('알림', '감정 이모티콘을 선택해 주세요.');
       return;
     }
     if (!diaryText.trim()) {
-      alert('내용을 입력해 주세요.');
+      Alert.alert('알림', '내용을 입력해 주세요.');
       return;
     }
 
@@ -96,7 +97,7 @@ const WriteDiary = () => {
       });
 
       if (response.status === 201) {
-        alert('다이어리가 저장되었습니다.');
+        Alert.alert('알림', '다이어리가 저장되었습니다.');
         router.back();
       }
     } catch (error) {

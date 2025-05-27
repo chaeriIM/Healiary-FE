@@ -100,7 +100,7 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
 // 다이어리 삭제 핸들러 함수
 const handleDelete = () => {
   Alert.alert(
-    '삭제 확인',
+    '알림',
     '일기를 삭제할까요?',
     [
       { text: '취소', style: 'cancel' },
@@ -146,11 +146,16 @@ const Calendar = () => {
       <TouchableOpacity
         key={index}
         onPress={() => {
+          if (date.isAfter(today, 'day')) {
+            Alert.alert('알림', '미래의 하루는 기록할 수 없습니다.');
+            return;
+          }
+          
           if (diary) {
             setSelectedDiary(diary);
           } else {
             setSelectedDiary(null);
-            router.push({ pathname: 'diary//write-diary', params: { date: dateStr } });
+            router.push({ pathname: 'diary/write-diary', params: { date: dateStr } });
           }
         }}
       >
