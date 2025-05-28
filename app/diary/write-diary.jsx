@@ -90,7 +90,7 @@ const WriteDiary = () => {
     });
 
     try {
-      const response = await axios.post('http://192.168.35.198:4000/api/diary', formData, {
+      const response = await axios.post('http://192.168.35.80:4000/api/diary', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -98,7 +98,7 @@ const WriteDiary = () => {
 
       if (response.status === 201) {
         Alert.alert('알림', '다이어리가 저장되었습니다.');
-        router.back();
+        router.push('/(tabs)/calendar');
       }
     } catch (error) {
       console.error('저장 중 오류 발생:', error);

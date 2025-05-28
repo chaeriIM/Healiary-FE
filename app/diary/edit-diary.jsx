@@ -6,6 +6,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Image,
+  Alert,
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -14,6 +15,7 @@ import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import Colors from '../../assets/Colors';
 import { emotionIcons } from '../../assets/Emotions';
 import EmotionModal from '../../components/EmotionModal';
+import axios from 'axios';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 
@@ -21,9 +23,9 @@ dayjs.locale('ko');
 
 const EditDiary = () => {
   const router = useRouter();
-  const { date: dateParam, emotion: emotionParam, content: contentParam, imageUrls: imageUrlsParam } = useLocalSearchParams();
+  const { date: dateParam, emotion: emotionParam, content: contentParam, images: imagesParam } = useLocalSearchParams();
 
-  const parsedImages = imageUrlsParam ? JSON.parse(imageUrlsParam) : [];
+  const parsedImages = imagesParam ? JSON.parse(imagesParam) : [];
 
   const [diaryText, setDiaryText] = useState(contentParam || '');
   const [selectedEmotion, setSelectedEmotion] = useState(emotionParam || null);
@@ -59,15 +61,48 @@ const EditDiary = () => {
     setSelectedImages((prev) => prev.filter((uri) => uri !== uriToRemove));
   };
 
-  const handleEdit = () => {
-    console.log('수정된 일기:', {
-      date: dateParam,
-      emotion: selectedEmotion,
-      content: diaryText,
-      images: selectedImages,
+  // 수정 버튼 누를 때 처리 함수
+  const handleEdit = async () => {
+    if (!selectedEmotion) {
+      Alert.alert('알림', '감정 이모티콘을 선택해 주세요.');
+      return;
+    }
+    if (!diaryText.trim()) {
+      Alert.alert('알림', '내용을 입력해 주세요.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('date', dayjs(dateParam).format('YYYY-MM-DD'));
+    formData.append('emotion', selectedEmotion);
+    formData.append('content', diaryText);
+
+    selectedImages.forEach((uri, index) => {
+      const filename = uri.split('/').pop();
+      const match = /\.(\w+)$/.exec(filename ?? '');
+      const type = match ? `image/${match[1] === 'jpg' ? 'jpeg' : match[1]}` : `image`;
+
+      formData.append('images', {
+        uri,
+        name: filename ?? `image_${index}`,
+        type,
+      });
     });
 
-    router.back();
+    try {
+      const response = await axios.put('http://192.168.35.80:4000/api/diary', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.status === 200) {
+        Alert.alert('알림', '다이어리가 수정되었습니다.');
+        router.push('/(tabs)/calendar');
+      }
+    } catch (error) {
+      console.error('수정 중 오류 발생:', error);
+    }
   };
 
   return (

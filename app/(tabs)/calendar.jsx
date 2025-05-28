@@ -109,7 +109,7 @@ const Calendar = () => {
   useEffect(() => {
     const fetchDiaries = async () => {
       try {
-        const res = await axios.get('http://192.168.35.198:4000/api/diary', {
+        const res = await axios.get('http://192.168.35.80:4000/api/diary', {
           params: { year: year, month: month + 1 }
         });
         setDiaries(res.data);
