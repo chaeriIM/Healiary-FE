@@ -78,22 +78,6 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
   </View>
 );
 
-// 다이어리 삭제 핸들러 함수
-const handleDelete = () => {
-  Alert.alert(
-    '알림',
-    '일기를 삭제할까요?',
-    [
-      { text: '취소', style: 'cancel' },
-      { text: '삭제', style: 'destructive', onPress: () => {
-          // 삭제 로직
-        }
-      },
-    ],
-    { cancelable: true }
-  );
-};
-
 const Calendar = () => {
   const router = useRouter();
   const today = dayjs();
@@ -163,6 +147,51 @@ const Calendar = () => {
     );
   };
 
+  // 다이어리 수정 처리 함수
+  const handleEdit = () => {
+    if (!selectedDiary) return;
+
+    router.push({
+      pathname: 'diary/edit-diary',
+      params: {
+        date: selectedDiary.date,
+        emotion: selectedDiary.emotion,
+        content: selectedDiary.content,
+        images: JSON.stringify(selectedDiary.images),
+      },
+    });
+  };
+
+  // 다이어리 삭제 처리 함수
+  const handleDelete = async () => {
+    Alert.alert(
+      '알림',
+      '일기를 삭제할까요?',
+      [
+        { text: '취소', style: 'cancel' },
+        { text: '삭제', style: 'destructive', onPress: async () => {
+            try {
+              await axios.delete('http://192.168.35.80:4000/api/diary', {
+                data: { date: selectedDiary.date },
+              });
+
+              // 삭제 후 UI 갱신
+              const updatedDiaries = { ...diaries };
+              delete updatedDiaries[selectedDiary.date];
+              setDiaries(updatedDiaries);
+              setSelectedDiary(null);
+
+              Alert.alert('알림', '일기가 삭제되었습니다.');
+            } catch (error) {
+              console.error(error);
+            }
+          }
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
   return (
     <ScrollView className="flex-1 bg-background px-4 pt-20">
       {/* 년/월 표시 */}
@@ -198,24 +227,12 @@ const Calendar = () => {
       {/* 선택된 일기 표시 */}
       {selectedDiary && (
         <>
-          {/* 수정 & 삭제 */}
           <View className="mt-4 flex-row justify-end gap-2">
-            <TouchableOpacity
-              className="py-2"
-              onPress={() =>
-                router.push({
-                  pathname: 'diary/edit-diary',
-                  params: {
-                    date: selectedDiary.date,
-                    emotion: selectedDiary.emotion,
-                    content: selectedDiary.content,
-                    images: JSON.stringify(selectedDiary.images),
-                  },
-                })
-              }
-            >
+            {/* 수정 버튼 */}
+            <TouchableOpacity className="py-2" onPress={handleEdit}>
               <MaterialIcons name="edit" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
+            {/* 삭제 버튼 */}
             <TouchableOpacity className="py-2" onPress={handleDelete}>
               <MaterialIcons name="delete" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
