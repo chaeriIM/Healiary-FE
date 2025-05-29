@@ -6,27 +6,32 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Image,
+  Alert,
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import Colors from '../assets/Colors';
-import { emotionIcons } from '../assets/Emotions';
-import EmotionModal from '../components/EmotionModal';
+import Colors from '../../assets/Colors';
+import { emotionIcons } from '../../assets/Emotions';
+import EmotionModal from '../../components/EmotionModal';
+import axios from 'axios';
 import dayjs from 'dayjs';
+import { API_URL } from '@env';
 import 'dayjs/locale/ko';
 
 dayjs.locale('ko');
 
-const WriteDiary = () => {
+const EditDiary = () => {
   const router = useRouter();
-  const { date: dateParam } = useLocalSearchParams();
+  const { date: dateParam, emotion: emotionParam, content: contentParam, images: imagesParam } = useLocalSearchParams();
 
-  const [diaryText, setDiaryText] = useState('');
-  const [selectedEmotion, setSelectedEmotion] = useState(null);
+  const parsedImages = imagesParam ? JSON.parse(imagesParam) : [];
+
+  const [diaryText, setDiaryText] = useState(contentParam || '');
+  const [selectedEmotion, setSelectedEmotion] = useState(emotionParam || null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedImages, setSelectedImages] = useState([]);
+  const [selectedImages, setSelectedImages] = useState(parsedImages);
 
   const formattedDate = dateParam
     ? `${dayjs(dateParam).format('YYYY.MM.DD dddd')}`
@@ -57,6 +62,50 @@ const WriteDiary = () => {
     setSelectedImages((prev) => prev.filter((uri) => uri !== uriToRemove));
   };
 
+  // 수정 버튼 누를 때 처리 함수
+  const handleEdit = async () => {
+    if (!selectedEmotion) {
+      Alert.alert('알림', '감정 이모티콘을 선택해 주세요.');
+      return;
+    }
+    if (!diaryText.trim()) {
+      Alert.alert('알림', '내용을 입력해 주세요.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('date', dayjs(dateParam).format('YYYY-MM-DD'));
+    formData.append('emotion', selectedEmotion);
+    formData.append('content', diaryText);
+
+    selectedImages.forEach((uri, index) => {
+      const filename = uri.split('/').pop();
+      const match = /\.(\w+)$/.exec(filename ?? '');
+      const type = match ? `image/${match[1] === 'jpg' ? 'jpeg' : match[1]}` : `image`;
+
+      formData.append('images', {
+        uri,
+        name: filename ?? `image_${index}`,
+        type,
+      });
+    });
+
+    try {
+      const response = await axios.put(`${API_URL}/api/diary`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.status === 200) {
+        Alert.alert('알림', '다이어리가 수정되었습니다.');
+        router.push('/(tabs)/calendar');
+      }
+    } catch (error) {
+      console.error('수정 중 오류 발생:', error);
+    }
+  };
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View className="flex-1 bg-background">
@@ -84,7 +133,7 @@ const WriteDiary = () => {
         {/* 이모지 */}
         {selectedEmotion && (
           <Image
-            source={emotionIcons[`emotion${selectedEmotion}`]}
+            source={emotionIcons[selectedEmotion]}
             className="w-14 h-14 self-center mb-5"
             resizeMode="contain"
           />
@@ -126,9 +175,12 @@ const WriteDiary = () => {
             />
           </View>
 
-          {/* 저장 버튼 */}
-          <TouchableOpacity className="bg-primary rounded-xl py-4 mx-4 mt-5 mb-8 shadow items-center">
-            <Text className="text-background font-custom text-base">저장</Text>
+          {/* 수정 버튼 */}
+          <TouchableOpacity
+            className="bg-primary rounded-xl py-4 mx-4 mt-5 mb-8 shadow items-center"
+            onPress={handleEdit}
+          >
+            <Text className="text-background font-custom text-base">수정</Text>
           </TouchableOpacity>
         </View>
 
@@ -143,4 +195,4 @@ const WriteDiary = () => {
   );
 };
 
-export default WriteDiary;
+export default EditDiary;

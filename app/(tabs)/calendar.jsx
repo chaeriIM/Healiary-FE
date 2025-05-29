@@ -1,31 +1,13 @@
-import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
-import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, Image, ScrollView, Alert } from 'react-native';
+import React, { useState, useEffect } from 'react';
 import dayjs from 'dayjs';
+import axios from 'axios';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { emotionIcons } from '../../assets/Emotions';
 import MonthYearModal from '../../components/MonthYearModal';
 import Colors from '../../assets/Colors';
-
-const dummyDiaries = {
-  '2025-05-14': {
-    date: '2025-05-14',
-    emotion: 'emotion1',
-    content: '오늘은 산책을 해서 기분이 좋았다.',
-    imageUrls: [
-      'https://www.chosun.com/resizer/v2/A27TEELC23MV4ELGZCI5CUKFNE.jpg?auth=fa2d2dc1b082e0fc5a494d90908a485c2d7d91bb67036e0096fb1cfd347e1c19&width=540&height=429&smart=true',
-      'https://i.namu.wiki/i/sJP57jG46ZMxtguzyqmOl-xyOqW6yteOiTfiKzlLkJFrO0HmDQh_DVdnTJp_zo7MWkjVbpFHDwnJJIcWrq-ViQ.webp',
-    ]
-  },
-  '2025-05-18': {
-    date: '2025-05-18',
-    emotion: 'emotion3',
-    content: '비가 와서 살짝 우울했지만, 따뜻한 차를 마시며 여유로운 시간을 보냈다.',
-    imageUrls: [
-      'https://blog.kakaocdn.net/dn/dRv0f4/btsjX3Y3oP0/T5o2Ds9IkkKwFeKEwm0vfK/img.png',
-    ]
-  },
-};
+import { API_URL } from '@env';
 
 const days = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -68,14 +50,14 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
   <View className="w-10 h-16 m-1 mb-3 items-center">
     {/* 감정 이모지 */}
     <View
-      className={`w-12 h-12 rounded-full items-center justify-center bg-gray ${
-        isToday ? 'border-2 border-primary' : ''
-      }`}
+      className={`w-12 h-12 rounded-full items-center justify-center ${
+        emotion ? '' : 'bg-gray'
+      } ${isToday ? 'border-2 border-primary' : ''}`}
     >
       {emotion && (
         <Image
           source={emotionIcons[emotion]}
-          className="w-12 h-12"
+          className="w-14 h-14"
           resizeMode="contain"
         />
       )}
@@ -99,13 +81,31 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
 
 const Calendar = () => {
   const router = useRouter();
-
   const today = dayjs();
+
   const [currentDate, setCurrentDate] = useState(today);
   const [selectedDiary, setSelectedDiary] = useState(null);
+  const [diaries, setDiaries] = useState({});
 
   const year = currentDate.year();
   const month = currentDate.month();
+
+  // 월별 다이어리 불러오기
+  useEffect(() => {
+    const fetchDiaries = async () => {
+      try {
+        const res = await axios.get(`${API_URL}/api/diary`, {
+          params: { year: year, month: month + 1 }
+        });
+        setDiaries(res.data);
+        setSelectedDiary(null); // 월 변경시 선택된 일기 초기화
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchDiaries();
+  }, [year, month]);
 
   // 날짜 리스트 생성
   const calendarDates = generateCalendarDates(year, month);
@@ -121,7 +121,7 @@ const Calendar = () => {
 
     const dateStr = date.format('YYYY-MM-DD');
     const isToday = date.isSame(today, 'day');
-    const diary = dummyDiaries[dateStr];
+    const diary = diaries[dateStr];
     const emotion = diary?.emotion;
 
     const isSelected = selectedDiary?.date === dateStr;
@@ -130,16 +130,66 @@ const Calendar = () => {
       <TouchableOpacity
         key={index}
         onPress={() => {
+          if (date.isAfter(today, 'day')) {
+            Alert.alert('알림', '미래의 하루는 기록할 수 없습니다.');
+            return;
+          }
+          
           if (diary) {
             setSelectedDiary(diary);
           } else {
             setSelectedDiary(null);
-            router.push({ pathname: '/write-diary', params: { date: dateStr } });
+            router.push({ pathname: 'diary/write-diary', params: { date: dateStr } });
           }
         }}
       >
         <CalendarDay date={date} isToday={isToday} emotion={emotion} isSelected={isSelected} />
       </TouchableOpacity>
+    );
+  };
+
+  // 다이어리 수정 처리 함수
+  const handleEdit = () => {
+    if (!selectedDiary) return;
+
+    router.push({
+      pathname: 'diary/edit-diary',
+      params: {
+        date: selectedDiary.date,
+        emotion: selectedDiary.emotion,
+        content: selectedDiary.content,
+        images: JSON.stringify(selectedDiary.images),
+      },
+    });
+  };
+
+  // 다이어리 삭제 처리 함수
+  const handleDelete = async () => {
+    Alert.alert(
+      '알림',
+      '일기를 삭제할까요?',
+      [
+        { text: '취소', style: 'cancel' },
+        { text: '삭제', style: 'destructive', onPress: async () => {
+            try {
+              await axios.delete(`${API_URL}/api/diary`, {
+                data: { date: selectedDiary.date },
+              });
+
+              // 삭제 후 UI 갱신
+              const updatedDiaries = { ...diaries };
+              delete updatedDiaries[selectedDiary.date];
+              setDiaries(updatedDiaries);
+              setSelectedDiary(null);
+
+              Alert.alert('알림', '일기가 삭제되었습니다.');
+            } catch (error) {
+              console.error(error);
+            }
+          }
+        },
+      ],
+      { cancelable: true }
     );
   };
 
@@ -179,10 +229,12 @@ const Calendar = () => {
       {selectedDiary && (
         <>
           <View className="mt-4 flex-row justify-end gap-2">
-            <TouchableOpacity className="py-2">
+            {/* 수정 버튼 */}
+            <TouchableOpacity className="py-2" onPress={handleEdit}>
               <MaterialIcons name="edit" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
-            <TouchableOpacity className="py-2">
+            {/* 삭제 버튼 */}
+            <TouchableOpacity className="py-2" onPress={handleDelete}>
               <MaterialIcons name="delete" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -205,9 +257,9 @@ const Calendar = () => {
             </Text>
 
             {/* 이미지 */}
-            {selectedDiary.imageUrls && selectedDiary.imageUrls.length > 0 && (
+            {selectedDiary.images && selectedDiary.images.length > 0 && (
               <View className="flex-row flex-wrap gap-2 mb-3">
-                {selectedDiary.imageUrls.map((url, idx) => (
+                {selectedDiary.images.map((url, idx) => (
                   <Image
                     key={idx}
                     source={{ uri: url }}
