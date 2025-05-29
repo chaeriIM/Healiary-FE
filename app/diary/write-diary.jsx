@@ -17,6 +17,7 @@ import { emotionIcons } from '../../assets/Emotions';
 import EmotionModal from '../../components/EmotionModal';
 import dayjs from 'dayjs';
 import axios from 'axios';
+import { API_URL } from '@env';
 import 'dayjs/locale/ko';
 
 dayjs.locale('ko');
@@ -90,7 +91,7 @@ const WriteDiary = () => {
     });
 
     try {
-      const response = await axios.post('http://192.168.35.80:4000/api/diary', formData, {
+      const response = await axios.post(`${API_URL}/api/diary`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },

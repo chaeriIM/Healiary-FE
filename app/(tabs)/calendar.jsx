@@ -7,6 +7,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { emotionIcons } from '../../assets/Emotions';
 import MonthYearModal from '../../components/MonthYearModal';
 import Colors from '../../assets/Colors';
+import { API_URL } from '@env';
 
 const days = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -93,7 +94,7 @@ const Calendar = () => {
   useEffect(() => {
     const fetchDiaries = async () => {
       try {
-        const res = await axios.get('http://192.168.35.80:4000/api/diary', {
+        const res = await axios.get(`${API_URL}/api/diary`, {
           params: { year: year, month: month + 1 }
         });
         setDiaries(res.data);
@@ -171,7 +172,7 @@ const Calendar = () => {
         { text: '취소', style: 'cancel' },
         { text: '삭제', style: 'destructive', onPress: async () => {
             try {
-              await axios.delete('http://192.168.35.80:4000/api/diary', {
+              await axios.delete(`${API_URL}/api/diary`, {
                 data: { date: selectedDiary.date },
               });
 
