@@ -52,7 +52,7 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
     <View
       className={`w-12 h-12 rounded-full items-center justify-center ${
         emotion ? '' : 'bg-gray'
-      } ${isToday ? 'border-2 border-primary' : ''}`}
+      } ${isToday && !emotion ? 'border-2 border-primary' : ''}`}
     >
       {emotion && (
         <Image
@@ -95,6 +95,7 @@ const Calendar = () => {
     const fetchDiaries = async () => {
       try {
         const res = await axios.get(`${API_URL}/api/diary`, {
+          timeout: 10000,
           params: { year: year, month: month + 1 }
         });
         setDiaries(res.data);
@@ -173,6 +174,7 @@ const Calendar = () => {
         { text: '삭제', style: 'destructive', onPress: async () => {
             try {
               await axios.delete(`${API_URL}/api/diary`, {
+                timeout: 10000,
                 data: { date: selectedDiary.date },
               });
 

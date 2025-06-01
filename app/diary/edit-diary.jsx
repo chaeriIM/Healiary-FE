@@ -92,6 +92,7 @@ const EditDiary = () => {
 
     try {
       const response = await axios.put(`${API_URL}/api/diary`, formData, {
+        timeout: 10000,
         headers: {
           'Content-Type': 'multipart/form-data',
         },
