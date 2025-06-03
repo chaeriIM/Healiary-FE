@@ -9,21 +9,29 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.imchaeri.healiaryfrontend"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#79B796"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.imchaeri.healiaryfrontend"
     },
     "web": {
       "favicon": "./assets/images/logo.png"
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.984001228893-hojiqlq3vg4c7oavbr76dao2t6r4qr0c"
+        }
+      ]
     ]
   }
 }
