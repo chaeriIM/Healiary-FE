@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import { useRouter } from 'expo-router';
 import {
@@ -7,6 +7,7 @@ import {
   statusCodes,
 } from '@react-native-google-signin/google-signin';
 import { GOOGLE_WEB_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, API_URL } from '@env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
 GoogleSignin.configure({
@@ -16,6 +17,17 @@ GoogleSignin.configure({
 
 const Login = () => {
   const router = useRouter();
+
+  useEffect(() => {
+    const checkLoginStatus = async () => {
+      const token = await AsyncStorage.getItem('userToken');
+      if (token) {
+        router.replace('/(tabs)/calendar');
+      }
+    };
+
+    checkLoginStatus();
+  }, []);
 
   // 구글 로그인 처리 함수
   const handleGoogleSignIn = async () => {
@@ -34,6 +46,8 @@ const Login = () => {
           });
 
           if (result.status === 200 || result.status === 201) {
+            const { token } = result.data;
+            await AsyncStorage.setItem('userToken', token);
             router.push('/(tabs)/calendar');
           }
         } else {
