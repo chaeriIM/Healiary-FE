@@ -8,8 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import axios from 'axios';
-import {API_URL} from '@env';
-
+import { API_URL } from '@env';
 
 
 export default function ChatBotScreen() {
@@ -29,7 +28,7 @@ export default function ChatBotScreen() {
     try{
       const userId = '683edd7e0e6051b391864bf1' //임시
 
-      const response = await axios.post(API_URL+'/api/chat',{
+      const response = await axios.post(`${API_URL}/api/chat`, {
         userId,
         messages: newMassage.map(msg => ({
           role: msg.type === 'user' ? 'user' : 'assistant',

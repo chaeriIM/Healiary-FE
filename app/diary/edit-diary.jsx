@@ -18,6 +18,7 @@ import EmotionModal from '../../components/EmotionModal';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { API_URL } from '@env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import 'dayjs/locale/ko';
 
 dayjs.locale('ko');
@@ -91,9 +92,17 @@ const EditDiary = () => {
     });
 
     try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        console.error('토큰이 없습니다');
+        return;
+      }
+
       const response = await axios.put(`${API_URL}/api/diary`, formData, {
+        timeout: 50000,
         headers: {
           'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`,
         },
         timeout: 15000,
       });

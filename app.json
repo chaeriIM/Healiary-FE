@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.healiary-FE"
+      "bundleIdentifier": "com.imchaeri.healiaryfrontend"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "backgroundColor": "#79B796"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.healiaryFE"
+      "package": "com.imchaeri.healiaryfrontend"
     },
     "web": {
       "favicon": "./assets/images/logo.png"
@@ -50,6 +50,12 @@
           "ios": {
             "handleKakaoOpenUrl": true
           }
+        }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.984001228893-hojiqlq3vg4c7oavbr76dao2t6r4qr0c"
         }
       ]
     ]
