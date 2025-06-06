@@ -1,8 +1,15 @@
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, ScrollView, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { 
+  View, Text, TextInput, 
+  TouchableOpacity, Image, 
+  ScrollView, KeyboardAvoidingView, 
+  Platform, Keyboard } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import axios from 'axios';
+import { API_URL } from '@env';
+
 
 export default function ChatBotScreen() {
   const [input, setInput] = useState('');
@@ -11,8 +18,33 @@ export default function ChatBotScreen() {
   ]);
   const router = useRouter();
 
-  const handleSend = () => {
+  const handleSend = async() => {
     if (input.trim() === '') return;
+
+    const newMassage = [...messages, {type: 'user', text: input}];
+    setMessages(newMassage);
+    setInput('');
+
+    try{
+      const userId = '683edd7e0e6051b391864bf1' //임시
+
+      const response = await axios.post(`${API_URL}/api/chat`, {
+        userId,
+        messages: newMassage.map(msg => ({
+          role: msg.type === 'user' ? 'user' : 'assistant',
+          content: msg.text 
+        }))
+      });
+      
+      const botReply = response.data.reply;
+
+      setMessages(prev => [...prev, {type: 'bot', text: botReply}]);
+      console.log(`[🤖 BOT]: ${botReply}`);
+
+    } catch (error) {
+      console.error('❌ 서버 오류:', error.response?.data || error.message);
+      setMessages(prev => [...prev, {type: 'bot', text: '서버 오류가 발생했습니다. 다시 시도해주세요.'}])
+    }
 
     // 🟡 [LOG] 대화 시작 여부 (첫 유저 메시지일 때만)
     const userMessageCount = messages.filter(msg => msg.type === 'user').length;
@@ -23,20 +55,11 @@ export default function ChatBotScreen() {
     // 🟢 [USER] 로그 출력
     console.log(`[${new Date().toLocaleTimeString()}] [USER] ${input}`);
 
-    setMessages([...messages, { type: 'user', text: input }]);
-    setInput('');
-
-    // 🔁 선택: 간단한 Bot 응답도 콘솔에 추가 (예시)
-    setTimeout(() => {
-      const reply = '좋아요. 무엇을 도와드릴까요?';
-      console.log(`[${new Date().toLocaleTimeString()}] [BOT] ${reply}`);
-      setMessages(current => [...current, { type: 'bot', text: reply }]);
-    }, 1000);
   };
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-[#FEFDF6]"
+      className="flex-1 bg-background"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={90}
     >
@@ -52,7 +75,7 @@ export default function ChatBotScreen() {
           className="w-20 h-20"
           resizeMode="contain"
         />
-        <Text className="mt-2 text-gray-600 font-semibold font-custom">리아</Text>
+        <Text className="mt-2 text-textPrimary font-custom">리아</Text>
       </View>
 
       {/* 💬 메시지 목록 */}
@@ -61,11 +84,11 @@ export default function ChatBotScreen() {
           <View key={index} className={`mb-3 ${msg.type === 'bot' ? 'items-start' : 'items-end'}`}>
             <View
               className={`max-w-[80%] rounded-2xl px-4 py-2 shadow-sm ${
-                msg.type === 'bot' ? 'bg-white' : 'bg-[#79B796]'
+                msg.type === 'bot' ? 'bg-white' : 'bg-primary'
               }`}
             >
               <Text
-                className={`text-base ${msg.type === 'bot' ? 'text-gray-700' : 'text-white'}`}
+                className={`text-base font-custom ${msg.type === 'bot' ? 'text-textPrimary' : 'text-background'}`}
               >
                 {msg.text}
               </Text>
@@ -75,7 +98,7 @@ export default function ChatBotScreen() {
       </ScrollView>
 
       {/* 🔴 입력창 */}
-      <View className="flex-row items-end px-3 py-2 items-center border-t border-gray-200 bg-[#FEFDF6]">
+      <View className="flex-row items-end px-3 py-2 items-center">
         <View className="flex-1 relative">
           <TextInput
             className="bg-white w-full px-5 pr-10 py-4 rounded-full font-custom text-sm shadow"
@@ -99,9 +122,9 @@ export default function ChatBotScreen() {
         {/* 전송 버튼 */}
         <TouchableOpacity
           onPress={handleSend}
-          className="ml-3 bg-[#79B796] px-5 py-4 rounded-full shadow"
+          className="ml-3 bg-primary px-5 py-4 rounded-full shadow"
         >
-          <Text className="text-white font-semibold font-custom">전송</Text>
+          <Text className="text-background font-custom">전송</Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

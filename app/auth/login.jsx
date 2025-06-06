@@ -1,13 +1,15 @@
 import React, { useEffect } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
+import { login, logout, me } from "@react-native-kakao/user";
+import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { useRouter } from 'expo-router';
 import {
   GoogleSignin,
   isSuccessResponse,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
-import { GOOGLE_WEB_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, API_URL } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { GOOGLE_WEB_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, API_URL } from '@env';
 import axios from 'axios';
 
 GoogleSignin.configure({
@@ -19,6 +21,8 @@ const Login = () => {
   const router = useRouter();
 
   useEffect(() => {
+    initializeKakaoSDK('d95f3e2600ac11f7ea4a833e038a5d29');
+
     const checkLoginStatus = async () => {
       const token = await AsyncStorage.getItem('userToken');
       if (token) {
@@ -71,6 +75,34 @@ const Login = () => {
     }
   }
 
+  // 카카오 로그인 처리 함수
+  const handleKakaoSignIn = async () => {
+    try {
+      console.log('카카오 로그인');
+      const kakaoUser = await login();
+      console.log('카카오 로그인 성공:', kakaoUser);
+
+      const userInfo = await me();
+      console.log('카카오 유저 정보:', userInfo);
+
+      // const result = await axios.post(`${API_URL}/api/auth/kakao`, {
+      //   name: userInfo.kakaoAccount?.profile?.nickname,
+      //   email: userInfo.kakaoAccount?.email,
+      //   provider: 'kakao',
+      //   providerId: userInfo.id,
+      // });
+
+      // if (result.status === 200 || result.status === 201) {
+      //   const { token } = result.data;
+      //   await AsyncStorage.setItem('userToken', token);
+      //   router.push('/(tabs)/calendar');
+      // }
+
+    } catch (error) {
+      console.error('카카오 로그인 실패:', error);
+    }
+  };
+
   return (
     <View className="flex-1 justify-center items-center bg-background">
       {/* 상단 로고 이미지 */}
@@ -81,7 +113,10 @@ const Login = () => {
       />
 
       {/* 카카오 로그인 버튼 */}
-      <TouchableOpacity className="w-96 h-14 bg-[#FEE500] rounded-full justify-center items-center mb-5">
+      <TouchableOpacity 
+        className="w-96 h-14 bg-[#FEE500] rounded-full justify-center items-center mb-5"
+        onPress={handleKakaoSignIn}
+      >
         <View className="flex-row items-center">
           <Image
             source={require("../../assets/images/kakaologo.png")}
@@ -90,6 +125,16 @@ const Login = () => {
           />
           <Text className="text-lg text-textPrimary font-custom">카카오 로그인</Text>
         </View>
+      </TouchableOpacity>
+
+      {/* 임시 카카오 로그아웃 버튼 */}
+      <TouchableOpacity className="w-[300px] h-[45px] bg-[#ddd] rounded-full justify-center items-center mb-4"
+      onPress={() => {
+        logout().then(console.log).catch(console.error)
+      }}>
+        <Text className="text-[16px] text-black font-custom font-bold">
+          로그아웃
+        </Text>
       </TouchableOpacity>
 
       {/* 구글 로그인 버튼 */}

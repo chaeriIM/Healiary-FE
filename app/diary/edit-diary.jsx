@@ -104,6 +104,7 @@ const EditDiary = () => {
           'Content-Type': 'multipart/form-data',
           Authorization: `Bearer ${token}`,
         },
+        timeout: 15000,
       });
 
       if (response.status === 200) {

@@ -134,7 +134,6 @@ const Calendar = () => {
     const isToday = date.isSame(today, 'day');
     const diary = diaries[dateStr];
     const emotion = diary?.emotion;
-
     const isSelected = selectedDiary?.date === dateStr;
 
     return (
@@ -147,9 +146,14 @@ const Calendar = () => {
           }
           
           if (diary) {
+            const diaryId = diary?.diaryId || diary?._id;
+            console.log('diary', diary);
+            console.log('diaryId', diaryId);
             setSelectedDiary(diary);
+            fetchSummaryByDiaryId(diaryId, diary);
           } else {
             setSelectedDiary(null);
+            setSummary('');
             router.push({ pathname: 'diary/write-diary', params: { date: dateStr } });
           }
         }}
@@ -212,6 +216,40 @@ const Calendar = () => {
       ],
       { cancelable: true }
     );
+  };
+
+  // 일기 분석 처리 함수
+  const analyzeDiarySummary = async (diaryId, content, emoji) => {
+    try {
+      const res = await axios.post(`${API_URL}/api/monthly-report/analyze`, {
+        diaryId,
+        content,
+        emoji,
+      });
+      if (res.data.summary) {
+        setSummary(res.data.summary);
+      } else {
+        setSummary('요약 분석 실패');
+      }
+    } catch (error) {
+      console.error('GPT 분석 오류:', error.message);
+      setSummary('GPT 요약 생성 실패');
+    }
+  };
+
+  // 일일 리포트 불러오는 함수
+  const fetchSummaryByDiaryId = async (diaryId, diary) => {
+    try {
+      const res = await axios.get(`${API_URL}/api/monthly-report/summary/by-diary/${diaryId}`);
+      if (res.data.summary) {
+        setSummary(res.data.summary);
+      } else {
+        await analyzeDiarySummary(diaryId, diary.content, diary.emotion);
+      }
+    } catch (error) {
+      console.error('Summary 가져오기 실패:', error.message);
+      setSummary('요약 가져오기 실패');
+    }
   };
 
   return (

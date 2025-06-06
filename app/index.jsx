@@ -1,5 +1,7 @@
 import { Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import {useEffect} from 'react';
+import { getKeyHashAndroid, initializeKakaoSDK } from '@react-native-kakao/core';
 
 export default function Index() {
   return (
