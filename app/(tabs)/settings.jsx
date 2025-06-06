@@ -3,6 +3,8 @@ import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons, MaterialIcons, Feather } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -13,9 +15,14 @@ export default function SettingsScreen() {
       {
         text: "로그아웃",
         style: "destructive",
-        onPress: () => {
-          console.log("로그아웃 처리");
-          // 여기에 실제 로그아웃 로직 추가
+        onPress: async () => {
+          try {
+            await GoogleSignin.signOut();
+            await AsyncStorage.removeItem('userToken');
+            router.replace('/auth/login');
+          } catch (error) {
+            console.error("로그아웃 중 오류 발생:", error);
+          }
         },
       },
     ]);

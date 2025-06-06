@@ -54,6 +54,7 @@ const Login = () => {
           console.log('사용자가 로그인 취소함');
         }
     } catch (error) {
+      console.error('axios 요청 실패:', error.message);
       if (isErrorWithCode(error)) {
         switch (error.code) {
           case statusCodes.IN_PROGRESS:

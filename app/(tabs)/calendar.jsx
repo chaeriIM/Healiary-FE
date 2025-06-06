@@ -8,6 +8,7 @@ import { emotionIcons } from '../../assets/Emotions';
 import MonthYearModal from '../../components/MonthYearModal';
 import Colors from '../../assets/Colors';
 import { API_URL } from '@env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const days = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -94,9 +95,18 @@ const Calendar = () => {
   useEffect(() => {
     const fetchDiaries = async () => {
       try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (!token) {
+          console.error('토큰이 없습니다');
+          return;
+        }
+
         const res = await axios.get(`${API_URL}/api/diary`, {
-          timeout: 10000,
-          params: { year: year, month: month + 1 }
+          timeout: 50000,
+          params: { year: year, month: month + 1 },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
         setDiaries(res.data);
         setSelectedDiary(null); // 월 변경시 선택된 일기 초기화
@@ -173,9 +183,18 @@ const Calendar = () => {
         { text: '취소', style: 'cancel' },
         { text: '삭제', style: 'destructive', onPress: async () => {
             try {
+              const token = await AsyncStorage.getItem('userToken');
+              if (!token) {
+                console.error('토큰이 없습니다');
+                return;
+              }
+
               await axios.delete(`${API_URL}/api/diary`, {
-                timeout: 10000,
+                timeout: 50000,
                 data: { date: selectedDiary.date },
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
               });
 
               // 삭제 후 UI 갱신
