@@ -9,21 +9,3 @@ export default function Index() {
     </View>
   );
 }
-
-{/* //로그인 화면 보는 로직
-  export default function Index() {
-  const router = useRouter();
-
-  useEffect(() => {
-    InteractionManager.runAfterInteractions(() => {
-      const isLoggedIn = false; 
-      if (!isLoggedIn) {
-        router.replace("/auth/login");
-      } else {
-        router.replace("/(tabs)");
-      }
-    });
-  }, []);
-
-  return null;
-}*/}
