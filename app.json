@@ -1,6 +1,6 @@
 {
   "expo": {
-    "scheme": "healiaryapp",
+    "scheme" : "healiaryapp",
     "name": "healiary-frontend",
     "slug": "healiary-frontend",
     "version": "1.0.0",
@@ -9,49 +9,20 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.healiary-FE"
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#79B796"
       },
-      "edgeToEdgeEnabled": true,
-      "package": "com.healiaryFE"
+      "edgeToEdgeEnabled": true
     },
     "web": {
       "favicon": "./assets/images/logo.png"
     },
     "plugins": [
-      "expo-router",
-      "expo-font",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "extraMavenRepos": [
-              "https://devrepo.kakao.com/nexus/content/groups/public/"
-            ],
-            "newArchEnable": true
-          },
-          "ios": {
-            "newArchEnable": true
-          }
-        }
-      ],
-      [
-        "@react-native-kakao/core",
-        {
-          "nativeAppKey": "d95f3e2600ac11f7ea4a833e038a5d29",
-          "android": {
-            "authCodeHandlerActivity": true
-          },
-          "ios": {
-            "handleKakaoOpenUrl": true
-          }
-        }
-      ]
+      "expo-router"
     ]
   }
 }
