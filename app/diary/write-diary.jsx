@@ -95,6 +95,7 @@ const WriteDiary = () => {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
+        timeout: 15000,
       });
 
       if (response.status === 201) {
