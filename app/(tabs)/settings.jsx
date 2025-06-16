@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons, MaterialIcons, Feather } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,9 +6,40 @@ import { useRouter } from 'expo-router';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { logout } from '@react-native-seoul/kakao-login';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '@env';
+import axios from 'axios';
 
 export default function SettingsScreen() {
   const router = useRouter();
+
+  const [name, setName] = useState(''); 
+  const [email, setEmail] = useState('');
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (!token) {
+          console.log('토큰이 없습니다.');
+          return;
+        }
+
+        const response = await axios.get(`${API_URL}/api/auth/info`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = response.data;
+        setName(data.name);
+        setEmail(data.email);
+      } catch (error) {
+        console.error('사용자 정보 불러오기 실패:', error);
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
 
   const handleLogout = () => {
     Alert.alert("로그아웃 할까요?", "", [
@@ -57,8 +88,8 @@ export default function SettingsScreen() {
       <View className="flex-1 px-4 pt-5 items-center">
         {/* 프로필 박스 */}
         <View className="bg-primary rounded-xl mb-5 p-4 w-full justify-center items-center shadow-md">
-          <Text className="text-background text-5xl font-custom mt-2">느린키위</Text>
-          <Text className="text-textPrimary text-sm mt-1 font-custom">slowkiwee@gmail.com</Text>
+          <Text className="text-background text-5xl font-custom mt-2">{name}</Text>
+          <Text className="text-textPrimary text-sm mt-1 font-custom">{email}</Text>
         </View>
 
         {/* 설정 항목 */}
