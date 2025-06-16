@@ -75,9 +75,31 @@ export default function SettingsScreen() {
       {
         text: "탈퇴",
         style: "destructive",
-        onPress: () => {
-          console.log("회원탈퇴 처리");
-          // 여기에 실제 탈퇴 처리 로직 추가
+        onPress: async () => {
+          try {
+            const token = await AsyncStorage.getItem('userToken');
+            const provider = await AsyncStorage.getItem('provider');
+
+            await axios.delete(`${API_URL}/api/auth/withdraw`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (provider === 'google') {
+              await GoogleSignin.signOut();
+            } else if (provider === 'kakao') {
+              await logout();
+            }
+
+            await AsyncStorage.removeItem('userToken');
+            await AsyncStorage.removeItem('provider');
+
+            Alert.alert("회원탈퇴가 완료되었습니다.");
+            router.replace('/auth/login');
+          } catch (error) {
+            console.error("탈퇴 중 오류 발생:", error);
+          }
         },
       },
     ]);
