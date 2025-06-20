@@ -1,13 +1,8 @@
 import React, { useEffect } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
-import { login, logout, me } from "@react-native-kakao/user";
-import { initializeKakaoSDK } from "@react-native-kakao/core";
 import { useRouter } from 'expo-router';
-import {
-  GoogleSignin,
-  isSuccessResponse,
-  statusCodes,
-} from '@react-native-google-signin/google-signin';
+import { GoogleSignin, isSuccessResponse, statusCodes } from '@react-native-google-signin/google-signin';
+import { getProfile, login } from '@react-native-seoul/kakao-login';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GOOGLE_WEB_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, API_URL } from '@env';
 import axios from 'axios';
@@ -21,8 +16,6 @@ const Login = () => {
   const router = useRouter();
 
   useEffect(() => {
-    initializeKakaoSDK('d95f3e2600ac11f7ea4a833e038a5d29');
-
     const checkLoginStatus = async () => {
       const token = await AsyncStorage.getItem('userToken');
       if (token) {
@@ -41,8 +34,8 @@ const Login = () => {
 
         if (isSuccessResponse(response)) {
           const userInfo = response.data;
-
-          const result = await axios.post(`${API_URL}/api/auth/google`, {
+          
+          const result = await axios.post(`${API_URL}/api/auth`, {
             name: userInfo.user.name,
             email: userInfo.user.email,
             provider: 'google',
@@ -52,6 +45,7 @@ const Login = () => {
           if (result.status === 200 || result.status === 201) {
             const { token } = result.data;
             await AsyncStorage.setItem('userToken', token);
+            await AsyncStorage.setItem('provider', 'google');
             router.push('/(tabs)/calendar');
           }
         } else {
@@ -67,6 +61,16 @@ const Login = () => {
           case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
             console.error("Google Play 서비스가 사용 불가능하거나 최신 버전이 아닙니다");
             break;
+          case statusCodes.SIGN_IN_CANCELLED:
+            console.error("사용자가 로그인 취소");
+            break;
+          case statusCodes.SIGN_IN_REQUIRED:
+            console.error("로그인이 필요합니다.")
+            break;
+          case statusCodes.DEVELOPER_ERROR:
+            console.error("[⚠️ SHA-1 키가 Firebase 또는 Google Cloud Console에 등록되지 않았을 수 있습니다]");
+            console.error("⛳ 해결 방법: Google Cloud Console에서 Android OAuth 클라이언트 생성 후 SHA-1 등록");
+            break;
           default:
         }
       } else {
@@ -78,25 +82,22 @@ const Login = () => {
   // 카카오 로그인 처리 함수
   const handleKakaoSignIn = async () => {
     try {
-      console.log('카카오 로그인');
-      const kakaoUser = await login();
-      console.log('카카오 로그인 성공:', kakaoUser);
+      await login();
+      const userInfo = await getProfile();
 
-      const userInfo = await me();
-      console.log('카카오 유저 정보:', userInfo);
+      const result = await axios.post(`${API_URL}/api/auth`, {
+        name: userInfo.nickname,
+        email: userInfo.email,
+        provider: 'kakao',
+        providerId: userInfo.id,
+      });
 
-      // const result = await axios.post(`${API_URL}/api/auth/kakao`, {
-      //   name: userInfo.kakaoAccount?.profile?.nickname,
-      //   email: userInfo.kakaoAccount?.email,
-      //   provider: 'kakao',
-      //   providerId: userInfo.id,
-      // });
-
-      // if (result.status === 200 || result.status === 201) {
-      //   const { token } = result.data;
-      //   await AsyncStorage.setItem('userToken', token);
-      //   router.push('/(tabs)/calendar');
-      // }
+      if (result.status === 200 || result.status === 201) {
+        const { token } = result.data;
+        await AsyncStorage.setItem('userToken', token);
+        await AsyncStorage.setItem('provider', 'kakao');
+        router.push('/(tabs)/calendar');
+      }
 
     } catch (error) {
       console.error('카카오 로그인 실패:', error);
@@ -125,16 +126,6 @@ const Login = () => {
           />
           <Text className="text-lg text-textPrimary font-custom">카카오 로그인</Text>
         </View>
-      </TouchableOpacity>
-
-      {/* 임시 카카오 로그아웃 버튼 */}
-      <TouchableOpacity className="w-[300px] h-[45px] bg-[#ddd] rounded-full justify-center items-center mb-4"
-      onPress={() => {
-        logout().then(console.log).catch(console.error)
-      }}>
-        <Text className="text-[16px] text-black font-custom font-bold">
-          로그아웃
-        </Text>
       </TouchableOpacity>
 
       {/* 구글 로그인 버튼 */}
