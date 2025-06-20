@@ -29,7 +29,7 @@ export default {
     android: {
       adaptiveIcon: {
         foregroundImage: "./assets/images/logo.png",
-        backgroundColor: "#79B796",
+        backgroundColor: "#FEFDF6",
       },
       edgeToEdgeEnabled: true,
       package: "com.imchaeri.healiaryfrontend",
