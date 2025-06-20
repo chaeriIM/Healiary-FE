@@ -13,6 +13,15 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: "com.imchaeri.healiaryfrontend",
+      infoPlist: {
+        CFBundleURLTypes: [
+          {
+            CFBundleURLSchemes: [
+              "com.googleusercontent.apps.984001228893-hojiqlq3vg4c7oavbr76dao2t6r4qr0c"
+            ]
+          }
+        ]
+      },
       "entitlements": {
         "com.apple.developer.aps-environment": "development"
       }
