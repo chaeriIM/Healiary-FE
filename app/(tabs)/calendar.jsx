@@ -10,6 +10,9 @@ import Colors from '../../assets/Colors';
 import { API_URL } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+console.log('[✅] API_URL:', API_URL);
+
+
 const days = ['일', '월', '화', '수', '목', '금', '토'];
 
 // 해당 월의 캘린더용 날짜 배열을 생성
@@ -83,26 +86,33 @@ const CalendarDay = ({ date, isToday, emotion, isSelected }) => (
 const Calendar = () => {
   const router = useRouter();
   const today = dayjs();
-
   const [currentDate, setCurrentDate] = useState(today);
   const [selectedDiary, setSelectedDiary] = useState(null);
+  const [summary, setSummary] = useState('');
   const [diaries, setDiaries] = useState({});
-
   const year = currentDate.year();
   const month = currentDate.month();
+  const [modalVisible, setModalVisible] =useState(false);
 
   // 월별 다이어리 불러오기
   useEffect(() => {
     const fetchDiaries = async () => {
       try {
+        //token test위한 임시부여
         const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        console.error('토큰이 없습니다');
+        return;
+      }
+
         if (!token) {
+          console.log(token)
           console.error('토큰이 없습니다');
           return;
         }
 
         const res = await axios.get(`${API_URL}/api/diary`, {
-          timeout: 50000,
+          timeout: 100000,
           params: { year: year, month: month + 1 },
           headers: {
             Authorization: `Bearer ${token}`,
@@ -121,8 +131,6 @@ const Calendar = () => {
   // 날짜 리스트 생성
   const calendarDates = generateCalendarDates(year, month);
   const weeks = getWeeks(calendarDates);
-
-  const [modalVisible, setModalVisible] = useState(false);
 
   // 개별 날짜 셀을 조건에 따라 렌더링하는 함수
   const renderDay = (date, index) => {
@@ -187,14 +195,26 @@ const Calendar = () => {
         { text: '취소', style: 'cancel' },
         { text: '삭제', style: 'destructive', onPress: async () => {
             try {
-              const token = await AsyncStorage.getItem('userToken');
+              //const token = await AsyncStorage.getItem('userToken');
+              //if (!token) {
+              //  console.error('토큰이 없습니다');
+              //  return;
+              //}
+              let token = await AsyncStorage.getItem('userToken');
+
+              if (!token && __DEV__){
+                console.warn('개발 모드: 임시 토큰 사용');
+                token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODI3N2ZmMzMyNGY4NTJlYmJkMGYxMzUiLCJlbWFpbCI6ImpvaG5AZXhhbXBsZS5jb20iLCJpYXQiOjE3NDk4NjkwNTYsImV4cCI6MTc1MDQ3Mzg1Nn0.YRhZnXPzlj6KUd8hYzJeuzl0vuq14wrRTNAHtx2tRbQ'
+              }
+
               if (!token) {
+                console.log(token)
                 console.error('토큰이 없습니다');
-                return;
+              return;
               }
 
               await axios.delete(`${API_URL}/api/diary`, {
-                timeout: 50000,
+                timeout: 100000,
                 data: { date: selectedDiary.date },
                 headers: {
                   Authorization: `Bearer ${token}`,
@@ -253,7 +273,8 @@ const Calendar = () => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-20">
+    <ScrollView className="flex-1 bg-background px-4 pt-20"
+     contentContainerStyle={{ paddingBottom: 100 }}>
       {/* 년/월 표시 */}
       <TouchableOpacity onPress={() => setModalVisible(true)}>
         <Text className="text-center text-lg text-textPrimary font-custom m-3">
@@ -332,11 +353,11 @@ const Calendar = () => {
 
           {/* 일일 리포트 */}
           <View className="mb-6 p-4 rounded-xl bg-primary shadow-md">
-            <Text className="font-custom text-sm text-background">블라블라블라블라</Text>
+            <Text className="font-custom text-sm text-background">{summary || '생성중...'}</Text>
           </View>
         </>
       )}
-
+      
       {/* 월 선택 모달 */}
       <MonthYearModal
         visible={modalVisible}

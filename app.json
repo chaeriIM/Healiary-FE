@@ -1,6 +1,6 @@
 {
   "expo": {
-    "scheme": "healiaryapp",
+    "scheme": "com.googleusercontent.apps.984001228893-hojiqlq3vg4c7oavbr76dao2t6r4qr0c",
     "name": "healiary-frontend",
     "slug": "healiary-frontend",
     "version": "1.0.0",
@@ -10,7 +10,16 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.imchaeri.healiaryfrontend"
+      "bundleIdentifier": "com.imchaeri.healiaryfrontend",
+      "infoPlist": {
+        "CFBundleURLTypes": [
+        {
+          "CFBundleURLSchemes": [
+            "com.googleusercontent.apps.984001228893-hojiqlq3vg4c7oavbr76dao2t6r4qr0c"
+              ]
+          }
+        ]        
+      }
     },
     "android": {
       "adaptiveIcon": {
