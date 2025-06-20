@@ -13,6 +13,9 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: "com.imchaeri.healiaryfrontend",
+      "entitlements": {
+        "com.apple.developer.aps-environment": "development"
+      }
     },
     android: {
       adaptiveIcon: {
