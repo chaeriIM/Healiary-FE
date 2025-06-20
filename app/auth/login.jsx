@@ -67,6 +67,16 @@ const Login = () => {
           case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
             console.error("Google Play 서비스가 사용 불가능하거나 최신 버전이 아닙니다");
             break;
+          case statusCodes.SIGN_IN_CANCELLED:
+            console.error("사용자가 로그인 취소");
+            break;
+          case statusCodes.SIGN_IN_REQUIRED:
+            console.error("로그인이 필요합니다.")
+            break;
+          case statusCodes.DEVELOPER_ERROR:
+            console.error("[⚠️ SHA-1 키가 Firebase 또는 Google Cloud Console에 등록되지 않았을 수 있습니다]");
+            console.error("⛳ 해결 방법: Google Cloud Console에서 Android OAuth 클라이언트 생성 후 SHA-1 등록");
+            break;
           default:
         }
       } else {
