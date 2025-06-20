@@ -36,7 +36,7 @@ const fetchEmotionSummary = async (year, month) => {
 
     return res.data;
 
-  } catch (err) {
+  } catch (err) { 
     if (err.response?.status === 403) {
       return { errorMessage: err.response.data.message };
     } else {
@@ -146,18 +146,29 @@ export default function StatisticsScreen() {
   useEffect(() => {
     const fetchData = async () => {
       const data = await fetchEmotionSummary(selectedYear, selectedMonth);
-      if (data?.errorMessage) {
-        Alert.alert('리포트 생성 불가', data.errorMessage);
+      console.log('📦 result:', data)
+
+      if (data?.errorType === 'FUTURE') {
         setEmotions([]);
         setGptMessage('');
+        Alert.alert('❌ 리포트 생성 불가 ❌', '미래 달의 리포트는 생성할 수 없습니다.');
         return;
       }
+
+      if (data?.errorMessage) {
+        setEmotions([]);
+        setGptMessage('');
+        Alert.alert('❌ 리포트 생성 불가 ❌', data.errorMessage);
+        return;
+      }
+
       if (data?.total === null) {
         setEmotions([]);
         setGptMessage('');
-        Alert.alert('리포트 생성 불가', '리포트는 매월 25일부터 생성가능합니다.');
+        Alert.alert('❌ 리포트 생성 불가 ❌', '작성된 일기가 아직 7개 미만입니다.');
         return;
       }
+      
       const emotionMap = data.emotionMap || {};
       const parsedEmotions = Object.entries(emotionMap).map(([emotion, count]) => ({ emotion, count }));
       setEmotions(parsedEmotions);
