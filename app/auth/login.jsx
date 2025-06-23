@@ -6,6 +6,7 @@ import { getProfile, login } from '@react-native-seoul/kakao-login';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GOOGLE_WEB_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, API_URL } from '@env';
 import axios from 'axios';
+import * as SecureStore from 'expo-secure-store';
 
 GoogleSignin.configure({
   "webClientId": GOOGLE_WEB_CLIENT_ID,
@@ -40,13 +41,20 @@ const Login = () => {
             email: userInfo.user.email,
             provider: 'google',
             providerId: userInfo.user.id,
-          });
+          },
+          { timeout: 10000 });
 
           if (result.status === 200 || result.status === 201) {
             const { token } = result.data;
             await AsyncStorage.setItem('userToken', token);
             await AsyncStorage.setItem('provider', 'google');
-            router.push('/(tabs)/calendar');
+            
+            const appPin = await SecureStore.getItemAsync('appPin');
+            if (appPin && appPin.trim() !== '') {
+              router.replace('/auth/unlock');
+            } else {
+              router.replace('/(tabs)/calendar');
+            }
           }
         } else {
           console.log('사용자가 로그인 취소함');
@@ -90,13 +98,20 @@ const Login = () => {
         email: userInfo.email,
         provider: 'kakao',
         providerId: userInfo.id,
-      });
+      },
+      { timeout: 10000 });
 
       if (result.status === 200 || result.status === 201) {
         const { token } = result.data;
         await AsyncStorage.setItem('userToken', token);
         await AsyncStorage.setItem('provider', 'kakao');
-        router.push('/(tabs)/calendar');
+        
+        const appPin = await SecureStore.getItemAsync('appPin');
+        if (appPin && appPin.trim() !== '') {
+          router.replace('/auth/unlock');
+        } else {
+          router.replace('/(tabs)/calendar');
+        }
       }
 
     } catch (error) {
