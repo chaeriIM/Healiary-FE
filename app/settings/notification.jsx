@@ -123,21 +123,27 @@ export default function NotificationScreen() {
 
     console.log('전송 전 알림 상태:', newState, typeof newState);
 
+    let token;
+
     if (newState) {
       const token = await requestNotificationPermission();
-      console.log('token', token);
       if (!token) return;
 
       await testImmediateNotification();
+      
+    } else {
+      await Notifications.cancelAllScheduledNotificationsAsync();
+    }
+
+    await updateNotificationSetting(newState);
+
+    if (newState){
       Alert.alert('알림 설정 완료', '곧 테스트 알림이 전송됩니다.');
       // await scheduleDiaryNotification();
       // Alert.alert('알림 설정 완료', '매일 저녁 8시에 알림이 전송됩니다.');
     } else {
-      await Notifications.cancelAllScheduledNotificationsAsync();
       Alert.alert('알림 해제됨', '앞으로 알림이 전송되지 않습니다.');
     }
-
-    await updateNotificationSetting(newState);
   };
 
   useEffect(() => {
