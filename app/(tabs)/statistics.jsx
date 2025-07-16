@@ -8,6 +8,7 @@ import axios from 'axios';
 import { API_URL } from '@env';
 import 'expo-linear-gradient';
 import { PieChart } from 'react-native-gifted-charts';
+import MonthYearModal from '../../components/MonthYearModal';
 import Toast from 'react-native-toast-message';
 
 const screenWidth = Dimensions.get('window').width;
@@ -36,7 +37,7 @@ const fetchEmotionSummary = async (year, month) => {
 
     return res.data;
 
-  } catch (err) {
+  } catch (err) { 
     if (err.response?.status === 403) {
       return { errorMessage: err.response.data.message };
     } else {
@@ -77,22 +78,16 @@ const EmotionDonutChart = ({ emotions, gptMessage }) => {
     <View className="w-full">
       {hasEmotions && (
         <View className="bg-white p-4 rounded-2xl shadow mb-6">
-          <Text className="text-green-600 font-bold mb-2 font-custom text-left" style = {{marginTop: 10}}>기분 통계</Text>
-          <View style={{
-            marginVertical: 10,
-            marginHorizontal: 10,
-            borderRadius: 10,
-            paddingVertical: 20,
-            backgroundColor: 'white',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
-            <View style={{ position: 'relative', width: 250, height: 250 }}>
+          <Text className="text-primary font-bold mt-2 mb-3 font-custom text-left">
+            기분 통계
+          </Text>
+          <View className="my-2 mx-2 rounded-xl py-5 bg-white justify-center items-center">
+            <View className="relative w-[250px] h-[250px]">
               <PieChart
-                strokeColor="white"
-                strokeWidth={4}
                 donut
                 data={chartData}
+                strokeColor="white"
+                strokeWidth={4}
                 innerCircleColor="white"
                 innerCircleBorderWidth={10}
                 innerCircleBorderColor="white"
@@ -101,21 +96,31 @@ const EmotionDonutChart = ({ emotions, gptMessage }) => {
                 textSize={13}
                 showTextBackground
                 centerLabelComponent={() => (
-                  <View style={{ alignItems: 'center' }}>
+                  <View className="items-center">
                     {selectedEmotion ? (
                       <>
-                        <Image source={emotionMap[selectedEmotion.emotion]?.emoji} style={{ width: 30, height: 30, marginBottom: 4 }} resizeMode="contain" />
-                        <Text style={{ fontSize: 14 }}>{Math.round((selectedEmotion.count / total) * 100)}%</Text>
+                        <Image 
+                          source={emotionMap[selectedEmotion.emotion]?.emoji} 
+                          style={{ width: 30, height: 30, marginBottom: 4 }} 
+                          resizeMode="contain" 
+                        />
+                        <Text className="text-sm">
+                          {Math.round((selectedEmotion.count / total) * 100)}%
+                        </Text>
                       </>
                     ) : (
-                      <Image source={emotionMap[topEmotion.emotion]?.emoji} style={{ width: 50, height: 50 }} resizeMode="contain" />
+                      <Image 
+                        source={emotionMap[topEmotion.emotion]?.emoji} 
+                        style={{ width: 50, height: 50 }} 
+                        resizeMode="contain" 
+                      />
                     )}
                   </View>
                 )}
               />
             </View>
 
-            <View style={{ width: '100%', flexDirection: 'row', justifyContent: 'space-evenly', marginTop: 40 }}>
+            <View  className="w-full flex-row justify-evenly mt-10">
               {emotions.map(({ emotion }, index) => renderLegend(emotion, index))}
             </View>
           </View>
@@ -124,8 +129,10 @@ const EmotionDonutChart = ({ emotions, gptMessage }) => {
 
       {hasGPT && (
         <View className="bg-white p-4 rounded-2xl shadow mb-6">
-          <Text className="text-green-600 font-bold mb-2 font-custom text-left" style={{ marginBottom: 15, marginTop: 10}}>월간 리포트</Text>
-          <Text className="text-sm font-custom text-gray-700 leading-relaxed text-left ">
+          <Text className="text-primary font-bold mt-2 mb-4 font-custom text-left">
+            월간 리포트
+          </Text>
+          <Text className="text-sm font-custom text-gray leading-relaxed text-left ">
             {gptMessage.split('\n').map((line, idx) => (
               <Text key={`gpt-line-${idx}`}>{line}{'\n'}</Text>
             ))}
@@ -146,18 +153,29 @@ export default function StatisticsScreen() {
   useEffect(() => {
     const fetchData = async () => {
       const data = await fetchEmotionSummary(selectedYear, selectedMonth);
-      if (data?.errorMessage) {
-        Alert.alert('리포트 생성 불가', data.errorMessage);
+      console.log('📦 result:', data)
+
+      if (data?.errorType === 'FUTURE') {
         setEmotions([]);
         setGptMessage('');
+        Alert.alert('❌ 리포트 생성 불가 ❌', '미래 달의 리포트는 생성할 수 없습니다.');
         return;
       }
+
+      if (data?.errorMessage) {
+        setEmotions([]);
+        setGptMessage('');
+        Alert.alert('❌ 리포트 생성 불가 ❌', data.errorMessage);
+        return;
+      }
+
       if (data?.total === null) {
         setEmotions([]);
         setGptMessage('');
-        Alert.alert('리포트 생성 불가', '리포트는 매월 25일부터 생성가능합니다.');
+        Alert.alert('❌ 리포트 생성 불가 ❌', '작성된 일기가 아직 7개 미만입니다.');
         return;
       }
+      
       const emotionMap = data.emotionMap || {};
       const parsedEmotions = Object.entries(emotionMap).map(([emotion, count]) => ({ emotion, count }));
       setEmotions(parsedEmotions);
@@ -180,48 +198,30 @@ export default function StatisticsScreen() {
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
   return (
-    <ScrollView className="flex-1 bg-[#FEFDF6] px-4 pt-14">
-      <TouchableOpacity onPress={() => setModalVisible(true)} className="flex-row items-center justify-center mb-4">
-        <Text className="text-base font-semibold text-gray-800 mr-1 font-custom">
-          {selectedYear}년 {selectedMonth}월
+    <ScrollView className="flex-1 bg-background px-4 pt-14">
+      <TouchableOpacity 
+        onPress={() => setModalVisible(true)} 
+        className="flex-row items-center justify-center mb-4"
+      >
+        <Text className="text-center text-lg text-textPrimary font-custom m-3">
+                  {selectedYear}년 {selectedMonth + 1}월 ▼
         </Text>
-        <Ionicons name="chevron-down" size={18} color="#4B5563" />
       </TouchableOpacity>
 
       <EmotionDonutChart emotions={emotions} gptMessage={gptMessage} />
 
-      <Modal visible={modalVisible} transparent animationType="fade">
-        <View className="flex-1 bg-black/30 justify-center items-center px-6">
-          <View className="bg-white rounded-xl p-4 w-full max-w-[360px]">
-            <View className="flex-row justify-between items-center mb-4">
-              <TouchableOpacity onPress={() => setSelectedYear((prev) => prev - 1)}>
-                <Ionicons name="chevron-back" size={24} color="black" />
-              </TouchableOpacity>
-              <Text className="text-lg font-custom">{selectedYear}년</Text>
-              <TouchableOpacity onPress={() => setSelectedYear((prev) => prev + 1)}>
-                <Ionicons name="chevron-forward" size={24} color="black" />
-              </TouchableOpacity>
-            </View>
+      {/* 월 선택 모달 */}
+      <MonthYearModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        selectedYear={selectedYear}
+        selectedMonth={selectedMonth - 1}
+        onSelect={(newYear, newMonth) => {
+          setSelectedYear(newYear);
+          setSelectedMonth(newMonth + 1);
+        }}
+      />
 
-            <View className="flex-wrap flex-row justify-between">
-              {months.map((month) => (
-                <Pressable
-                  key={month}
-                  onPress={() => {
-                    setSelectedMonth(month);
-                    setTimeout(() => setModalVisible(false), 0);
-                  }}
-                  className={`w-[30%] py-2 m-[1.5%] rounded-xl items-center ${
-                    month === selectedMonth ? 'bg-[#79B796]' : 'bg-gray-200'
-                  }`}
-                >
-                  <Text className={`font-custom ${month === selectedMonth ? 'text-white' : 'text-black'}`}>{month}월</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        </View>
-      </Modal>
     </ScrollView>
   );
 }
