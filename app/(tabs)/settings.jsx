@@ -28,6 +28,7 @@ export default function SettingsScreen() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          timeout: 50000,
         });
 
         const data = response.data;
