@@ -20,7 +20,7 @@ export default function SettingsScreen() {
       try {
         const token = await AsyncStorage.getItem('userToken');
         if (!token) {
-          console.log('토큰이 없습니다.');
+          console.error('토큰이 없습니다');
           return;
         }
 
@@ -28,13 +28,14 @@ export default function SettingsScreen() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          timeout: 50000,
         });
 
         const data = response.data;
         setName(data.name);
         setEmail(data.email);
       } catch (error) {
-        console.error('사용자 정보 불러오기 실패:', error);
+        console.error('❌ 사용자 정보 불러오기 실패:', error.message, error.config?.url);
       }
     };
 

@@ -42,19 +42,24 @@ export default {
       "expo-font",
       [
         "@react-native-seoul/kakao-login",
+        
         {
           kakaoAppKey: process.env.KAKAO_APP_KEY,
           overrideKakaoSDKVersion: "2.11.2",
-          kotlinVersion: "1.9.0",
         }
       ],
       [
         "expo-build-properties",
         {
           android: {
+            package: "com.imchaeri.healiaryfrontend",
+            googleServicesFile: "./android/app/google-services.json",
+            useNextNotificationsApi: true,
+            
             extraMavenRepos: [
               "https://devrepo.kakao.com/nexus/content/groups/public/"
             ],
+             kotlinVersion: "1.8.0", 
             newArchEnable: true,
           },
           ios: {
